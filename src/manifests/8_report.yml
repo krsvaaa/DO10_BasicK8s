@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-service
+  labels:
+    run: report-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      run: report-service
+  template:
+    metadata:
+      labels:
+        run: report-service
+    spec:
+      containers:
+        - name: report-service
+          image: report-service:v3
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8086
+          envFrom:
+            - configMapRef:
+                name: report-config
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: report-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: report-secrets
+                  key: POSTGRES_PASSWORD
+            - name: RABBIT_MQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: report-secrets
+                  key: RABBIT_MQ_USER
+            - name: RABBIT_MQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: report-secrets
+                  key: RABBIT_MQ_PASSWORD
+            - name: PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: report-secrets
+                  key: PRIVATE_KEY
+            - name: PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: report-secrets
+                  key: PUBLIC_KEY
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: report-service
+spec:
+  selector:
+    run: report-service
+  ports:
+    - port: 8086
+      targetPort: 8086

@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api-ingress
+spec:
+  rules:
+    - host: localhost
+      http:
+        paths:
+          - path: /session
+            pathType: Prefix
+            backend:
+              service:
+                name: session-service
+                port:
+                  number: 8081
+
+          - path: /gateway
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway-service
+                port:
+                  number: 8087

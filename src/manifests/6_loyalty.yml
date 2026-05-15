@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loyalty-service
+  labels:
+    run: loyalty-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      run: loyalty-service
+  template:
+    metadata:
+      labels:
+        run: loyalty-service
+    spec:
+      containers:
+        - name: loyalty-service
+          image: loyalty-service:v3
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8085
+          envFrom:
+            - configMapRef:
+                name: loyalty-config
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: loyalty-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: loyalty-secrets
+                  key: POSTGRES_PASSWORD
+            - name: PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: loyalty-secrets
+                  key: PRIVATE_KEY
+            - name: PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: loyalty-secrets
+                  key: PUBLIC_KEY
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: loyalty-service
+spec:
+  selector:
+    run: loyalty-service
+  ports:
+    - port: 8085
+      targetPort: 8085
+

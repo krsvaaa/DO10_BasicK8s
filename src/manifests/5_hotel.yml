@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-service
+  labels:
+    run: hotel-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      run: hotel-service
+  template:
+    metadata:
+      labels:
+        run: hotel-service
+    spec:
+      containers:
+        - name: hotel-service
+          image: hotel-service:v3
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: hotel-config
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-secrets
+                  key: POSTGRES_PASSWORD
+            - name: PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-secrets
+                  key: PRIVATE_KEY
+            - name: PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-secrets
+                  key: PUBLIC_KEY
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: hotel-service
+spec:
+  selector:
+    run: hotel-service
+  ports:
+    - port: 8082
+      targetPort: 8082

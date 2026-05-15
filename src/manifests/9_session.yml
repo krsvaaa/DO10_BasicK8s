@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: session-service
+  labels:
+    run: session-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      run: session-service
+  template:
+    metadata:
+      labels:
+        run: session-service
+    spec:
+      containers:
+        - name: session-service
+          image: session-service:v3
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: session-config
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: session-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: session-secrets
+                  key: POSTGRES_PASSWORD
+            - name: RABBIT_MQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: session-secrets
+                  key: RABBIT_MQ_USER
+            - name: RABBIT_MQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: session-secrets
+                  key: RABBIT_MQ_PASSWORD
+            - name: PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: session-secrets
+                  key: PRIVATE_KEY
+            - name: PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: session-secrets
+                  key: PUBLIC_KEY
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: session-service
+spec:
+  type: ClusterIP
+  selector:
+    run: session-service
+  ports:
+    - port: 8081
+      targetPort: 8081

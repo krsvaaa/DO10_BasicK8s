@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-service
+  labels:
+    run: booking-service
+
+spec:
+  replicas: 1
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+
+  selector:
+    matchLabels:
+      run: booking-service
+
+  template:
+    metadata:
+      labels:
+        run: booking-service
+
+    spec:
+      containers:
+        - name: booking-service
+          image: booking-service:v3
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8083
+
+          envFrom:
+            - configMapRef:
+                name: booking-config
+
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: booking-secrets
+                  key: POSTGRES_USER
+
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: booking-secrets
+                  key: POSTGRES_PASSWORD
+
+            - name: RABBIT_MQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: booking-secrets
+                  key: RABBIT_MQ_USER
+
+            - name: RABBIT_MQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: booking-secrets
+                  key: RABBIT_MQ_PASSWORD
+
+            - name: PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: booking-secrets
+                  key: PRIVATE_KEY
+
+            - name: PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: booking-secrets
+                  key: PUBLIC_KEY
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-service
+spec:
+  selector:
+    run: booking-service
+
+  ports:
+    - port: 8083
+      targetPort: 8083
